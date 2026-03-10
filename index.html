@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Faheer Khan — .NET Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c12;
+    --surface: #0e1420;
+    --surface2: #141b28;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7b61ff;
+    --accent3: #00ff9d;
+    --text: #e8f0fe;
+    --muted: #6b7a99;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    overflow-x: hidden;
+    
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.4;
+  }
+
+  /* GRID BACKGROUND */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(8,12,18,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-mono); font-size: 0.95rem; color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--muted); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
+    text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+    background: var(--accent); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: var(--font-mono); font-size: 0.78rem; padding: 0.5rem 1.2rem;
+    border: 1px solid var(--accent); color: var(--accent); background: transparent;
+     letter-spacing: 0.1em; transition: all 0.2s; text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--accent); color: var(--bg); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 2; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 4rem 4rem;
+    overflow: hidden;
+  }
+  .hero-content { max-width: 900px; }
+  .hero-tag {
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent3);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: ''; width: 2rem; height: 1px; background: var(--accent3);
+  }
+  .hero-name {
+    font-size: clamp(3.5rem, 8vw, 7rem); font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.02em; margin-bottom: 1rem;
+    opacity: 0; animation: fadeUp 0.7s 0.35s forwards;
+  }
+  .hero-name .line2 { color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+  .hero-title {
+    font-size: clamp(1rem, 2.5vw, 1.4rem); color: var(--muted); font-weight: 400;
+    margin-bottom: 2rem; line-height: 1.6;
+    opacity: 0; animation: fadeUp 0.7s 0.5s forwards;
+  }
+  .hero-title .highlight { color: var(--accent2); font-weight: 600; }
+  .hero-desc {
+    font-family: var(--font-mono); font-size: 0.88rem; color: var(--muted);
+    max-width: 520px; line-height: 1.8; margin-bottom: 3rem;
+    opacity: 0; animation: fadeUp 0.7s 0.65s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s 0.8s forwards;
+  }
+  .btn-primary {
+    padding: 0.9rem 2.2rem; background: var(--accent); color: var(--bg);
+    font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.1em;
+    text-decoration: none; font-weight: 700; transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { background: var(--accent3); transform: translateY(-2px); }
+  .btn-secondary {
+    padding: 0.9rem 2.2rem; border: 1px solid var(--border); color: var(--text);
+    font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.1em;
+    text-decoration: none; transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* FLOATING ACCENT */
+  .hero-orb {
+    position: absolute; right: -10%; top: 10%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .hero-orb2 {
+    position: absolute; right: 15%; top: 30%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,97,255,0.1) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 8s ease-in-out 2s infinite;
+  }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    animation: fadeUp 1s 1.2s both;
+  }
+  .scroll-line {
+    width: 1px; height: 50px; background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    padding: 1.5rem 4rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 4rem; flex-wrap: wrap;
+  }
+  .stat {
+    display: flex; align-items: center; gap: 1rem;
+    opacity: 0; animation: fadeIn 0.5s forwards;
+  }
+  .stat:nth-child(1) { animation-delay: 0.1s; }
+  .stat:nth-child(2) { animation-delay: 0.2s; }
+  .stat:nth-child(3) { animation-delay: 0.3s; }
+  .stat:nth-child(4) { animation-delay: 0.4s; }
+  .stat-num {
+    font-size: 2rem; font-weight: 800; color: var(--accent);
+    font-family: var(--font-mono); line-height: 1;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
+  /* ABOUT */
+  #about {
+    padding: 7rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+  }
+  .about-left .section-tag {
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .about-left .section-tag::before { content: '//'; color: var(--muted); }
+  .about-heading {
+    font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .about-heading em { font-style: normal; color: var(--accent2); }
+  .about-text {
+    font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted);
+    line-height: 2; margin-bottom: 2rem;
+  }
+  .about-right { display: flex; flex-direction: column; gap: 1rem; }
+  .skill-group { }
+  .skill-group-label {
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent3);
+    letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .skill-tag {
+    font-family: var(--font-mono); font-size: 0.75rem; padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+    transition: all 0.2s; cursor: default;
+  }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+
+  /* EXPERIENCE */
+  #experience { padding: 7rem 4rem; }
+  .section-header { margin-bottom: 3.5rem; }
+  .section-tag {
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-tag::before { content: '//'; color: var(--muted); }
+  .section-heading {
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem); font-weight: 800;
+  }
+
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px; background: linear-gradient(to bottom, var(--accent), var(--border), transparent);
+  }
+  .timeline-item {
+    position: relative; padding: 0 0 3rem 2.5rem;
+    opacity: 0; transform: translateX(-20px);
+    transition: all 0.6s;
+  }
+  .timeline-item.visible { opacity: 1; transform: none; }
+  .timeline-dot {
+    position: absolute; left: -2rem; top: 0.3rem;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    transform: translateX(-4px);
+  }
+  .timeline-date {
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent3);
+    letter-spacing: 0.1em; margin-bottom: 0.5rem;
+  }
+  .timeline-role {
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 0.2rem;
+  }
+  .timeline-company {
+    font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem;
+  }
+  .timeline-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .timeline-bullets li {
+    font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted);
+    padding-left: 1.2rem; position: relative; line-height: 1.7;
+  }
+  .timeline-bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); }
+
+  /* PROJECTS */
+  #projects { padding: 7rem 4rem; }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.5rem; }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    opacity: 0; transform: translateY(20px);
+  }
+  .project-card.visible { opacity: 1; transform: none; }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+
+  .project-header {
+    padding: 1.5rem 1.5rem 0;
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .project-icon {
+    width: 44px; height: 44px; background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .project-links { display: flex; gap: 0.5rem; }
+  .project-link {
+    width: 32px; height: 32px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); text-decoration: none; font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .project-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .project-body { padding: 1.2rem 1.5rem; }
+  .project-name {
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .project-status {
+    font-family: var(--font-mono); font-size: 0.65rem; padding: 0.15rem 0.5rem;
+    background: rgba(0,255,157,0.1); color: var(--accent3); border: 1px solid rgba(0,255,157,0.2);
+    letter-spacing: 0.1em;
+  }
+  .project-desc {
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted);
+    line-height: 1.7; margin-bottom: 1rem;
+  }
+  .project-tech { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.2rem; }
+  .tech-chip {
+    font-family: var(--font-mono); font-size: 0.7rem; padding: 0.2rem 0.6rem;
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  }
+
+  /* ACCORDION */
+  .project-accordion { border-top: 1px solid var(--border); }
+  .accordion-toggle {
+    width: 100%; padding: 0.9rem 1.5rem;
+    background: transparent; border: none; 
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 0.75rem;
+    color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .accordion-toggle:hover { color: var(--accent); }
+  .accordion-icon {
+    width: 20px; height: 20px; border: 1px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; transition: transform 0.3s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+  .accordion-toggle[aria-expanded="true"] .accordion-icon { transform: rotate(45deg); border-color: var(--accent); color: var(--accent); }
+  .accordion-content {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.3s;
+    padding: 0 1.5rem;
+  }
+  .accordion-content.open { max-height: 600px; padding: 0 1.5rem 1.5rem; }
+  .accordion-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.8rem; }
+  .accordion-bullets li {
+    font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
+    padding-left: 1.2rem; position: relative; line-height: 1.7;
+  }
+  .accordion-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--accent2); }
+
+  /* AWARDS */
+  #awards { padding: 5rem 4rem; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .awards-grid { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 2.5rem; }
+  .award-card {
+    flex: 1; min-width: 220px;
+    padding: 1.5rem; border: 1px solid var(--border);
+    background: var(--bg); position: relative; overflow: hidden;
+    transition: border-color 0.3s;
+    opacity: 0; transform: scale(0.95);
+    transition: all 0.5s;
+  }
+  .award-card.visible { opacity: 1; transform: none; }
+  .award-card:hover { border-color: var(--accent); }
+  .award-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transition: transform 0.3s; transform-origin: left;
+  }
+  .award-card:hover::before { transform: scaleX(1); }
+  .award-medal { font-size: 2rem; margin-bottom: 0.8rem; }
+  .award-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .award-detail { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+
+  /* CO-CURRICULAR */
+  #activities { padding: 7rem 4rem; }
+  .activities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+  .activity-card {
+    padding: 1.8rem; border: 1px solid var(--border); background: var(--surface);
+    transition: all 0.3s; position: relative;
+    opacity: 0; transform: translateY(20px); transition: all 0.5s;
+  }
+  .activity-card.visible { opacity: 1; transform: none; }
+  .activity-card:hover { border-color: var(--accent2); }
+  .activity-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .activity-role { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .activity-org { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent2); margin-bottom: 0.3rem; }
+  .activity-period { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 0.8rem; }
+  .activity-desc { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+
+  /* CONTACT */
+  #contact {
+    padding: 7rem 4rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  #contact::before {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,97,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-heading {
+    font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 800; line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .contact-heading span { color: transparent; -webkit-text-stroke: 1.5px var(--accent2); }
+  .contact-sub {
+    font-family: var(--font-mono); font-size: 0.88rem; color: var(--muted);
+    max-width: 420px; margin: 0 auto 3rem; line-height: 1.8;
+  }
+  .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 4rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.8rem 1.6rem; border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted);
+    text-decoration: none; transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-link svg { width: 16px; height: 16px; }
+
+  /* FOOTER */
+  footer {
+    padding: 1.5rem 4rem; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.05); opacity: 1; }
+  }
+  @keyframes scrollLine {
+    0%, 100% { opacity: 1; transform: scaleY(1) translateY(0); }
+    50% { opacity: 0.4; transform: scaleY(0.7) translateY(10px); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; } 50% { opacity: 0; }
+  }
+  .blink { animation: blink 1s step-end infinite; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 7rem 1.5rem 4rem; }
+    .stats-bar { padding: 1.5rem; gap: 2rem; }
+    #about { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 3rem; }
+    #experience, #projects, #awards, #activities, #contact { padding: 4rem 1.5rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">FK<span>_</span><span class="blink">|</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#awards">Awards</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a class="nav-cta" href="mailto:faheerulzaman@gmail.com">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Available for opportunities</div>
+    <h1 class="hero-name">
+      Faheer<br>
+      <span class="line2">Khan</span>
+    </h1>
+    <p class="hero-title">
+      <span class="highlight">.NET Developer</span> &amp; Full-Stack Engineer<br>
+      Building scalable backends &amp; clean frontends
+    </p>
+    <p class="hero-desc">
+      // Computer Science student @ Air University<br>
+      // Passionate about clean architecture &amp; database engineering<br>
+      // Rawalpindi, Pakistan
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#projects">View Projects</a>
+      <a class="btn-secondary" href="#contact">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num" data-target="2">0</div>
+    <div class="stat-label">Years of<br>Experience</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" data-target="4">0</div>
+    <div class="stat-label">Projects<br>Completed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" data-target="8">0</div>
+    <div class="stat-label">Technologies<br>Mastered</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" data-target="2">0</div>
+    <div class="stat-label">Gold<br>Medals</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left">
+    <div class="section-tag">Who I Am</div>
+    <h2 class="about-heading">Crafting <em>robust</em> digital systems</h2>
+    <p class="about-text">
+      I'm a .NET Developer and IT student at Air University, driven by a passion for building 
+      scalable, well-architected backend systems. I've worked on real production projects—from 
+      complex SQL database schemas to full-stack Blazor applications—and I bring the same 
+      competitive drive from the football pitch to every line of code I write.
+    </p>
+    <a class="btn-secondary" href="mailto:faheerulzaman@gmail.com">Let's connect →</a>
+  </div>
+  <div class="about-right">
+    <div class="skill-group">
+      <div class="skill-group-label">Languages</div>
+      <div class="skill-tags">
+        <span class="skill-tag">C#</span>
+        <span class="skill-tag">C++</span>
+        <span class="skill-tag">Dart</span>
+        <span class="skill-tag">HTML/CSS</span>
+        <span class="skill-tag">SQL</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-label">Frameworks</div>
+      <div class="skill-tags">
+        <span class="skill-tag">.NET</span>
+        <span class="skill-tag">Blazor</span>
+        <span class="skill-tag">Flutter</span>
+        <span class="skill-tag">Node.js</span>
+        <span class="skill-tag">Bootstrap</span>
+        <span class="skill-tag">Angular</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-label">Databases</div>
+      <div class="skill-tags">
+        <span class="skill-tag">MS SQL Server</span>
+        <span class="skill-tag">MongoDB</span>
+        <span class="skill-tag">Firebase</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-label">Tools & Cloud</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Git</span>
+        <span class="skill-tag">GitHub</span>
+        <span class="skill-tag">REST APIs</span>
+        <span class="skill-tag">Microsoft Azure</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header">
+    <div class="section-tag">Career</div>
+    <h2 class="section-heading">Work Experience</h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">01/2025 — Present</div>
+      <div class="timeline-role">.NET Developer</div>
+      <div class="timeline-company">Intelligement · Islamabad, Pakistan</div>
+      <ul class="timeline-bullets">
+        <li>Delivered functional modules on time using .NET best practices and clean architecture patterns.</li>
+        <li>Played a key role in SOAR Logistics Project and PKversity backend development using DotNet and MSSQL.</li>
+        <li>Implemented 5-Tier Architecture and Monolithic patterns across multiple production-grade applications.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <div class="section-tag">Work</div>
+    <h2 class="section-heading">Featured Projects</h2>
+  </div>
+  <div class="projects-grid">
+
+    <!-- PKversity -->
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-icon">🏛️</div>
+        <div class="project-links">
+          <a class="project-link" href="#" title="Private Repository">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">PKversity <span class="project-status">Live</span></div>
+        <p class="project-desc">A high-performance institutional data platform built on a highly normalized relational database with complex hierarchical structures and a dynamic SQL rules engine.</p>
+        <div class="project-tech">
+          <span class="tech-chip">DotNet</span>
+          <span class="tech-chip">Blazor</span>
+          <span class="tech-chip">MS SQL</span>
+          <span class="tech-chip">Stored Procedures</span>
+        </div>
+      </div>
+      <div class="project-accordion">
+        <button class="accordion-toggle" aria-expanded="false" onclick="toggleAccordion(this)">
+          Technical Details
+          <span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-content">
+          <ul class="accordion-bullets">
+            <li>Architected a highly normalized, scalable relational database schema featuring complex hierarchical data structures.</li>
+            <li>Engineered a dynamic rules engine using SQL to automatically evaluate user profiles against multi-tiered, complex system requirements.</li>
+            <li>Designed robust data structures for multi-entity management, hierarchical tracking, and automated status validation.</li>
+            <li>Developed backend SQL stored procedures to power a user-facing portal, enabling seamless profile management and complex data matching.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOAR Logistics -->
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-icon">🚚</div>
+        <div class="project-links">
+          <a class="project-link" href="#" title="Private Repository">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">SOAR Logistics <span class="project-status">Live</span></div>
+        <p class="project-desc">Enterprise logistics platform with a robust SQL Server backend, advanced access control systems, comprehensive event logging, and optimized stored procedures for administrative dashboards.</p>
+        <div class="project-tech">
+          <span class="tech-chip">DotNet</span>
+          <span class="tech-chip">MS SQL Server</span>
+          <span class="tech-chip">Azure</span>
+          <span class="tech-chip">REST API</span>
+        </div>
+      </div>
+      <div class="project-accordion">
+        <button class="accordion-toggle" aria-expanded="false" onclick="toggleAccordion(this)">
+          Technical Details
+          <span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-content">
+          <ul class="accordion-bullets">
+            <li>Developed and maintained a backend SQL Server database architecture focusing on system administration, access control, and comprehensive event logging.</li>
+            <li>Designed, tested, and optimized complex SQL stored procedures for efficient, secure data retrieval for administrative dashboards.</li>
+            <li>Managed database deployment states and connection string configurations across multiple development environments.</li>
+            <li>Troubleshot complex schema updates and resolved database connection anomalies to maintain system uptime and data integrity.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portfolio -->
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-icon">🌐</div>
+        <div class="project-links">
+          <a class="project-link" href="https://portfoliofinal-omega.vercel.app/home" target="_blank" title="Live Site">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <a class="project-link" href="https://github.com/faheerk" target="_blank" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Personal Portfolio <span class="project-status">Live</span></div>
+        <p class="project-desc">Full-stack personal portfolio built with Angular and Firebase, deployed on Vercel. Features dynamic routing, real-time data reads, and responsive design with Bootstrap.</p>
+        <div class="project-tech">
+          <span class="tech-chip">Angular</span>
+          <span class="tech-chip">Firebase</span>
+          <span class="tech-chip">Bootstrap</span>
+          <span class="tech-chip">Vercel</span>
+        </div>
+      </div>
+      <div class="project-accordion">
+        <button class="accordion-toggle" aria-expanded="false" onclick="toggleAccordion(this)">
+          Technical Details
+          <span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-content">
+          <ul class="accordion-bullets">
+            <li>Built using Angular framework, gaining deep understanding of component architecture, routing, and module system.</li>
+            <li>Integrated Firebase Realtime Database for dynamic data retrieval without a backend server.</li>
+            <li>Deployed on Vercel via GitHub CI/CD for seamless automatic updates on every push.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section id="awards">
+  <div class="section-header">
+    <div class="section-tag">Recognition</div>
+    <h2 class="section-heading">Awards & Achievements</h2>
+  </div>
+  <div class="awards-grid">
+    <div class="award-card">
+      <div class="award-medal">🥇</div>
+      <div class="award-title">1st Place — 100m Relay Race</div>
+      <div class="award-detail">Inter-Departmental Competition · Air University</div>
+    </div>
+    <div class="award-card">
+      <div class="award-medal">🥇</div>
+      <div class="award-title">1st Place — Long Jump</div>
+      <div class="award-detail">Inter-Departmental Competition · Air University</div>
+    </div>
+    <div class="award-card">
+      <div class="award-medal">⚽</div>
+      <div class="award-title">Team Captain</div>
+      <div class="award-detail">PHA FC · Leading 20-player roster since 2023</div>
+    </div>
+    <div class="award-card">
+      <div class="award-medal">🎓</div>
+      <div class="award-title">Dean's List Candidate</div>
+      <div class="award-detail">Air University · B.S. Information Technology</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVITIES -->
+<section id="activities">
+  <div class="section-header">
+    <div class="section-tag">Beyond Code</div>
+    <h2 class="section-heading">Leadership & Activities</h2>
+  </div>
+  <div class="activities-grid">
+    <div class="activity-card">
+      <div class="activity-icon">🎨</div>
+      <div class="activity-role">Joint Secretary Management</div>
+      <div class="activity-org">Air University Cultural and Arts Society</div>
+      <div class="activity-period">12 Sep 2025 — Present</div>
+      <div class="activity-desc">Leading a 50+ member team for university events. Coordinating with multiple societies for Inter-University events including AirTech and AirNexus.</div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-icon">⚽</div>
+      <div class="activity-role">Captain — PHA FC</div>
+      <div class="activity-org">Local Football League</div>
+      <div class="activity-period">Sep 2023 — Present</div>
+      <div class="activity-desc">Leading a competitive 20-player squad against local clubs and teams. Actively mentoring youth players in the community and growing the sport locally.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-tag" style="justify-content:center; margin-bottom:1rem;">
+    <span style="color:var(--muted)">// Let's build something</span>
+  </div>
+  <h2 class="contact-heading">
+    Ready to<br><span>collaborate?</span>
+  </h2>
+  <p class="contact-sub">
+    I'm currently open to internships, full-time roles, and freelance projects. 
+    Let's create something great together.
+  </p>
+  <div class="contact-links">
+    <a class="contact-link" href="mailto:faheerulzaman@gmail.com">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      faheerulzaman@gmail.com
+    </a>
+    <a class="contact-link" href="https://www.linkedin.com/in/faheer-khan-03551127b/" target="_blank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      LinkedIn
+    </a>
+    <a class="contact-link" href="https://github.com/faheerk" target="_blank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      GitHub
+    </a>
+    <a class="contact-link" href="tel:+923335070746">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42 2 2 0 0 1 3.6 1.24h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+      +92 333 507 0746
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Faheer Ul Zaman Khan</span>
+  <span style="color:var(--border)">Rawalpindi, Pakistan</span>
+  <span>Built with <span style="color:var(--accent)">HTML/CSS/JS</span> · Hosted on GitHub Pages</span>
+</footer>
+
+<script>
+  // Accordion
+  function toggleAccordion(btn) {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('.accordion-toggle').forEach(b => {
+      b.setAttribute('aria-expanded', 'false');
+      b.nextElementSibling.classList.remove('open');
+    });
+    if (!expanded) {
+      btn.setAttribute('aria-expanded', 'true');
+      btn.nextElementSibling.classList.add('open');
+    }
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.timeline-item, .project-card, .award-card, .activity-card').forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCounter(el, target) {
+    let current = 0;
+    const step = target / 40;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.round(current) + (target > 5 ? '+' : '+');
+      if (current >= target) clearInterval(timer);
+    }, 40);
+  }
+  const statsObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        document.querySelectorAll('.stat-num').forEach(num => {
+          animateCounter(num, parseInt(num.dataset.target));
+        });
+        statsObs.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+  const statsBar = document.querySelector('.stats-bar');
+  if (statsBar) statsObs.observe(statsBar);
+
+  // Typing effect in hero tag
+  const tag = document.querySelector('.hero-tag');
+  if (tag) {
+    const text = 'Available for opportunities';
+    // Use a span inside so ::before pseudo-element is preserved
+    const span = document.createElement('span');
+    tag.appendChild(span);
+    let i = 0;
+    const type = () => {
+      if (i <= text.length) { span.textContent = text.slice(0, i++); setTimeout(type, 60); }
+    };
+    setTimeout(type, 800);
+  }
+</script>
+</body>
+</html>
